@@ -1,0 +1,22 @@
+[
+  {
+    "name": "Esports.net",
+    "url": "https://www.esports.net/feed/",
+    "enabled": true
+  },
+  {
+    "name": "Esports Insider",
+    "url": "https://esportsinsider.com/feed/",
+    "enabled": true
+  },
+  {
+    "name": "TalkEsport",
+    "url": "https://talkesport.com/feed/",
+    "enabled": true
+  },
+  {
+    "name": "HLTV",
+    "url": "https://www.hltv.org/rss/news",
+    "enabled": true
+  }
+]
