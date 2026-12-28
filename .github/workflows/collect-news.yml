@@ -2,9 +2,9 @@
 name: Esports News Collector
 
 on:
+  workflow_dispatch:
   schedule:
     - cron: "17 * * * *"
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -18,6 +18,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Check repository files
+        run: |
+          echo "Current directory:"
+          pwd
+          echo "Root files:"
+          ls -la
+          echo "Scripts folder:"
+          ls -la scripts
+          echo "Collector file:"
+          test -f scripts/collect-news.mjs && echo "FOUND" || echo "NOT FOUND"
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -27,5 +38,4 @@ jobs:
         env:
           SUPABASE_URL: "${{ secrets.SUPABASE_URL }}"
           SUPABASE_SECRET_KEY: "${{ secrets.SUPABASE_SECRET_KEY }}"
-        run: |
-          node scripts/collect-news.mjs
+        run: node ./scripts/collect-news.mjs
