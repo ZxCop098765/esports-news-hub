@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#09090d">
+  <title>Esports News Hub | Your World. Your Esports. One Hub.</title>
+  <meta name="description" content="Bangladesh and international esports news in Bangla and English.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">ENH</span><span>ESPORTS <b>NEWS HUB</b></span></a>
+    <nav><a href="#latest">Latest</a><a href="#about">About</a></nav>
+    <div class="language"><button id="enBtn" class="active">EN</button><button id="bnBtn">বাংলা</button></div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="eyebrow">BANGLADESH • INTERNATIONAL • ESPORTS</div>
+      <h1><span id="heroLine1">The world of esports,</span><br><em id="heroLine2">all in one hub.</em></h1>
+      <p id="heroText">Breaking updates, tournament stories and competitive insights.</p>
+      <a class="hero-link" href="#latest" id="heroLink">EXPLORE LATEST NEWS ↓</a>
+    </section>
+    <div class="ad-slot" aria-label="Advertisement"><span>ADVERTISEMENT</span><strong>Ad space reserved</strong><small>Partner placements will appear here.</small></div>
+    <section id="latest" class="news-section">
+      <div class="section-head"><div><div class="eyebrow" id="sectionEyebrow">WHAT'S HAPPENING</div><h2 id="sectionTitle">Latest news</h2></div>
+        <select id="category"><option value="">All games</option><option>Free Fire</option><option>PUBG Mobile</option><option>Valorant</option><option>Mobile Legends</option><option>Other</option></select>
+      </div>
+      <div id="status" class="status">Loading latest stories…</div>
+      <div id="newsGrid" class="news-grid"></div>
+    </section>
+    <section id="about" class="about"><div class="eyebrow">OUR MISSION</div><h2 id="aboutTitle">Competitive gaming deserves better coverage.</h2><p id="aboutText">Esports News Hub brings Bangladesh and global esports updates together, with clear reporting in English and Bangla.</p></section>
+  </main>
+  <footer><span>© <span id="year"></span> Esports News Hub</span><span>YOUR WORLD. YOUR ESPORTS. ONE HUB.</span></footer>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
