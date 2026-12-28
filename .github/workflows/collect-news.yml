@@ -1,1 +1,27 @@
+name: Esports News Collector
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  collect-news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Collect RSS stories and save to Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.https://khvrlgxbbvquextteggp.supabase.co
+
+ }}
+         SUPABASE_SECRET_KEY: ${{ secrets.sb_secret_oR6EsBIy2bC2dd4s9lt8Zg_ugtzps_B }}
+        run: node scripts/collect-news.mjs
 
