@@ -19,9 +19,6 @@ jobs:
           node-version: "20"
       - name: Collect RSS stories and save to Supabase
         env:
-          SUPABASE_URL: ${{ secrets.https://khvrlgxbbvquextteggp.supabase.co
-
- }}
-         SUPABASE_SECRET_KEY: ${{ secrets.sb_secret_oR6EsBIy2bC2dd4s9lt8Zg_ugtzps_B }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: node scripts/collect-news.mjs
-
