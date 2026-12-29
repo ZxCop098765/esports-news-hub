@@ -1,41 +1,305 @@
+
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#09090d">
+
   <title>Esports News Hub | Your World. Your Esports. One Hub.</title>
   <meta name="description" content="Bangladesh and international esports news in Bangla and English.">
+
   <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
+
   <header class="topbar">
-    <a class="brand" href="#"><span class="brand-mark">ENH</span><span>ESPORTS <b>NEWS HUB</b></span></a>
-    <nav><a href="#latest">Latest</a><a href="#about">About</a></nav>
-    <div class="language"><button id="enBtn" class="active">EN</button><button id="bnBtn">বাংলা</button></div>
+
+    <a class="brand" href="index.html">
+      <span class="brand-mark">ENH</span>
+      <span>ESPORTS <b>NEWS HUB</b></span>
+    </a>
+
+    <nav>
+      <a href="#latest">Latest</a>
+      <a href="free-fire.html">Free Fire</a>
+      <a href="#about">About</a>
+    </nav>
+
+    <div class="language">
+      <button id="enBtn" class="active">EN</button>
+      <button id="bnBtn">বাংলা</button>
+    </div>
+
   </header>
+
   <main>
+
+    <!-- HERO -->
+
     <section class="hero">
-      <div class="eyebrow">BANGLADESH • INTERNATIONAL • ESPORTS</div>
-      <h1><span id="heroLine1">The world of esports,</span><br><em id="heroLine2">all in one hub.</em></h1>
-      <p id="heroText">Breaking updates, tournament stories and competitive insights.</p>
-      <a class="hero-link" href="#latest" id="heroLink">EXPLORE LATEST NEWS ↓</a>
-    </section>
-    <div class="ad-slot" aria-label="Advertisement"><span>ADVERTISEMENT</span><strong>Ad space reserved</strong><small>Partner placements will appear here.</small></div>
-    <section id="latest" class="news-section">
-      <div class="section-head"><div><div class="eyebrow" id="sectionEyebrow">WHAT'S HAPPENING</div><h2 id="sectionTitle">Latest news</h2></div>
-        <select id="category"><option value="">All games</option><option>Free Fire</option><option>PUBG Mobile</option><option>Valorant</option><option>Mobile Legends</option><option>Other</option></select>
+
+      <div class="eyebrow">
+        BANGLADESH • INTERNATIONAL • ESPORTS
       </div>
-      <div id="status" class="status">Loading latest stories…</div>
-      <div id="newsGrid" class="news-grid"></div>
+
+      <h1>
+        <span id="heroLine1">The world of esports,</span>
+        <br>
+        <em id="heroLine2">all in one hub.</em>
+      </h1>
+
+      <p id="heroText">
+        Breaking updates, tournament stories and competitive insights.
+      </p>
+
+      <a class="hero-link" href="#latest" id="heroLink">
+        EXPLORE LATEST NEWS ↓
+      </a>
+
+      <a class="hero-link" href="free-fire.html">
+        EXPLORE FREE FIRE HUB ↗
+      </a>
+
     </section>
-    <section id="about" class="about"><div class="eyebrow">OUR MISSION</div><h2 id="aboutTitle">Competitive gaming deserves better coverage.</h2><p id="aboutText">Esports News Hub brings Bangladesh and global esports updates together, with clear reporting in English and Bangla.</p></section>
+
+
+    <!-- ADVERTISEMENT -->
+
+    <div class="ad-slot" aria-label="Advertisement">
+
+      <span>ADVERTISEMENT</span>
+
+      <strong>Ad space reserved</strong>
+
+      <small>Partner placements will appear here.</small>
+
+    </div>
+
+
+    <!-- GAME HUBS -->
+
+    <section class="game-section">
+
+      <div class="eyebrow">EXPLORE YOUR GAME</div>
+
+      <h2 class="game-section-title">THE GAME HUBS</h2>
+
+      <p class="game-section-description">
+        Your favourite esports titles. Their own news destinations.
+      </p>
+
+      <div class="game-grid">
+
+        <a class="game-card free-fire-card" href="free-fire.html">
+          <div class="game-card-top">
+            <span>01 / MOBILE ESPORTS</span>
+            <span>↗</span>
+          </div>
+
+          <div class="game-card-content">
+            <span class="game-short">FF</span>
+            <h3>FREE FIRE</h3>
+            <p>News, tournaments and competitive updates.</p>
+          </div>
+
+          <div class="game-card-bottom">
+            EXPLORE GAME HUB →
+          </div>
+        </a>
+
+
+        <a class="game-card" href="#latest"
+           onclick="return false;"
+           aria-label="PUBG Mobile hub coming soon">
+
+          <div class="game-card-top">
+            <span>02 / MOBILE ESPORTS</span>
+            <span>COMING SOON</span>
+          </div>
+
+          <div class="game-card-content">
+            <span class="game-short">PUBG</span>
+            <h3>PUBG MOBILE</h3>
+            <p>Competitive news and tournament coverage.</p>
+          </div>
+
+          <div class="game-card-bottom">
+            HUB COMING SOON
+          </div>
+        </a>
+
+
+        <a class="game-card" href="#latest"
+           onclick="return false;"
+           aria-label="Valorant hub coming soon">
+
+          <div class="game-card-top">
+            <span>03 / PC ESPORTS</span>
+            <span>COMING SOON</span>
+          </div>
+
+          <div class="game-card-content">
+            <span class="game-short">VAL</span>
+            <h3>VALORANT</h3>
+            <p>Teams, competitive events and updates.</p>
+          </div>
+
+          <div class="game-card-bottom">
+            HUB COMING SOON
+          </div>
+        </a>
+
+
+        <a class="game-card" href="#latest"
+           onclick="return false;"
+           aria-label="Counter Strike 2 hub coming soon">
+
+          <div class="game-card-top">
+            <span>04 / PC ESPORTS</span>
+            <span>COMING SOON</span>
+          </div>
+
+          <div class="game-card-content">
+            <span class="game-short">CS2</span>
+            <h3>COUNTER-STRIKE 2</h3>
+            <p>Professional Counter-Strike coverage.</p>
+          </div>
+
+          <div class="game-card-bottom">
+            HUB COMING SOON
+          </div>
+        </a>
+
+
+        <a class="game-card" href="#latest"
+           onclick="return false;"
+           aria-label="Mobile Legends hub coming soon">
+
+          <div class="game-card-top">
+            <span>05 / MOBILE ESPORTS</span>
+            <span>COMING SOON</span>
+          </div>
+
+          <div class="game-card-content">
+            <span class="game-short">MLBB</span>
+            <h3>MOBILE LEGENDS</h3>
+            <p>MLBB esports and tournament updates.</p>
+          </div>
+
+          <div class="game-card-bottom">
+            HUB COMING SOON
+          </div>
+        </a>
+
+
+        <a class="game-card" href="#latest"
+           onclick="return false;"
+           aria-label="League of Legends hub coming soon">
+
+          <div class="game-card-top">
+            <span>06 / PC ESPORTS</span>
+            <span>COMING SOON</span>
+          </div>
+
+          <div class="game-card-content">
+            <span class="game-short">LOL</span>
+            <h3>LEAGUE OF LEGENDS</h3>
+            <p>Global League of Legends coverage.</p>
+          </div>
+
+          <div class="game-card-bottom">
+            HUB COMING SOON
+          </div>
+        </a>
+
+      </div>
+
+    </section>
+
+
+    <!-- LATEST NEWS -->
+
+    <section id="latest" class="news-section">
+
+      <div class="section-head">
+
+        <div>
+          <div class="eyebrow" id="sectionEyebrow">
+            WHAT'S HAPPENING
+          </div>
+
+          <h2 id="sectionTitle">Latest news</h2>
+        </div>
+
+        <select id="category">
+          <option value="">All games</option>
+          <option>Free Fire</option>
+          <option>PUBG Mobile</option>
+          <option>Valorant</option>
+          <option>Mobile Legends</option>
+          <option>CS2</option>
+          <option>Other</option>
+        </select>
+
+      </div>
+
+      <div id="status" class="status">
+        Loading latest stories…
+      </div>
+
+      <div id="newsGrid" class="news-grid"></div>
+
+    </section>
+
+
+    <!-- ABOUT -->
+
+    <section id="about" class="about">
+
+      <div class="eyebrow">OUR MISSION</div>
+
+      <h2 id="aboutTitle">
+        Competitive gaming deserves better coverage.
+      </h2>
+
+      <p id="aboutText">
+        Esports News Hub brings Bangladesh and global esports updates
+        together, with clear reporting in English and Bangla.
+      </p>
+
+    </section>
+
   </main>
-  <footer><span>© <span id="year"></span> Esports News Hub</span><span>YOUR WORLD. YOUR ESPORTS. ONE HUB.</span></footer>
+
+
+  <!-- FOOTER -->
+
+  <footer>
+
+    <span>
+      © <span id="year"></span> Esports News Hub
+    </span>
+
+    <span>
+      YOUR WORLD. YOUR ESPORTS. ONE HUB.
+    </span>
+
+  </footer>
+
+
+  <!-- SUPABASE CONFIGURATION -->
+
   <script>
-window.ENV_SUPABASE_URL = "https://khvrlgxbbvquextteggp.supabase.co";
-window.ENV_SUPABASE_ANON_KEY = "sb_publishable_GG6Jvfvgd3X0TDdjEPwaIw_tEHpvkVy";
-</script>
-<script src="app.js"></script>
+    window.ENV_SUPABASE_URL =
+      "https://khvrlgxbbvquextteggp.supabase.co";
+
+    window.ENV_SUPABASE_ANON_KEY =
+      "sb_publishable_GG6Jvfvgd3X0TDdjEPwaIw_tEHpvkVy";
+  </script>
+
+  <script src="app.js"></script>
+
 </body>
 </html>
