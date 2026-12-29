@@ -1,4 +1,3 @@
-
 const SUPABASE_URL = "https://khvrlgxbbvquextteggp.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_GG6Jvfvgd3X0TDdjEPwaIw_tEHpvkVy";
 
@@ -32,7 +31,8 @@ const translations = {
     loading: "সর্বশেষ খবর লোড হচ্ছে…",
     empty: "এখনো কোনো প্রকাশিত খবর পাওয়া যায়নি।",
     error: "খবর লোড করা যায়নি। কিছুক্ষণ পর আবার চেষ্টা করো।",
-    source: "সূত্র"
+    source: "সূত্র",
+    readMore: "খবরটি পড়ুন →"
   },
 
   en: {
@@ -57,9 +57,14 @@ const translations = {
     loading: "Loading latest stories…",
     empty: "No published stories yet.",
     error: "Could not load news. Please try again shortly.",
-    source: "Source"
+    source: "Source",
+    readMore: "READ STORY →"
   }
 };
+
+// ============================================
+// LANGUAGE SYSTEM
+// ============================================
 
 function applyLanguage() {
   const t = translations[state.lang];
@@ -86,7 +91,8 @@ function applyLanguage() {
   ];
 
   fields.forEach(id => {
-    $(id).textContent = t[id];
+    const element = $(id);
+    if (element) element.textContent = t[id];
   });
 
   [
@@ -94,19 +100,28 @@ function applyLanguage() {
     "pubgCardAction",
     "efootballCardAction"
   ].forEach(id => {
-    $(id).textContent = t.cardAction;
+    const element = $(id);
+    if (element) element.textContent = t.cardAction;
   });
 
-  $("gameFilter").options[0].textContent = t.allGames;
+  const filter = $("gameFilter");
 
-  $("bnBtn").classList.toggle("active", state.lang === "bn");
-  $("enBtn").classList.toggle("active", state.lang === "en");
+  if (filter && filter.options.length) {
+    filter.options[0].textContent = t.allGames;
+  }
 
-  $("bnBtn").setAttribute("aria-pressed", String(state.lang === "bn"));
-  $("enBtn").setAttribute("aria-pressed", String(state.lang === "en"));
+  $("bnBtn")?.classList.toggle("active", state.lang === "bn");
+  $("enBtn")?.classList.toggle("active", state.lang === "en");
+
+  $("bnBtn")?.setAttribute("aria-pressed", String(state.lang === "bn"));
+  $("enBtn")?.setAttribute("aria-pressed", String(state.lang === "en"));
 
   loadNews();
 }
+
+// ============================================
+// SECURITY HELPERS
+// ============================================
 
 function escapeHTML(value = "") {
   return String(value).replace(/[&<>"']/g, char => ({
@@ -132,9 +147,76 @@ function safeURL(value) {
   }
 }
 
+// ============================================
+// GAME IMAGE FALLBACKS
+// ============================================
+
+const gameVisuals = {
+  "Free Fire": {
+    short: "FF",
+    className: "visual-free-fire"
+  },
+
+  "PUBG Mobile": {
+    short: "PUBG",
+    className: "visual-pubg"
+  },
+
+  "eFootball": {
+    short: "eF",
+    className: "visual-efootball"
+  }
+};
+
+function createNewsImage(item, title) {
+  const game = gameVisuals[item.game] || {
+    short: "ESPORTS",
+    className: "visual-esports"
+  };
+
+  const image = safeURL(item.image_url);
+
+  const fallback = `
+    <div class="news-image-fallback ${game.className}" hidden>
+      <span>${escapeHTML(game.short)}</span>
+      <small>ESPORTS NEWS</small>
+    </div>
+  `;
+
+  if (!image) {
+    return `
+      <div class="news-image-wrap">
+        <div class="news-image-fallback ${game.className}">
+          <span>${escapeHTML(game.short)}</span>
+          <small>ESPORTS NEWS</small>
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="news-image-wrap">
+      <img
+        loading="lazy"
+        src="${escapeHTML(image)}"
+        alt="${escapeHTML(title || "Esports news")}"
+        onerror="this.hidden=true;this.nextElementSibling.hidden=false"
+      >
+      ${fallback}
+    </div>
+  `;
+}
+
+// ============================================
+// LOAD NEWS FROM SUPABASE
+// ============================================
+
 async function loadNews() {
   const status = $("status");
   const grid = $("newsGrid");
+
+  if (!status || !grid) return;
+
   const t = translations[state.lang];
 
   status.textContent = t.loading;
@@ -148,8 +230,13 @@ async function loadNews() {
       "&order=published_at.desc" +
       "&limit=30";
 
-    if (state.game) {
+    // Keep only our three supported games.
+    const allowedGames = ["Free Fire", "PUBG Mobile", "eFootball"];
+
+    if (state.game && allowedGames.includes(state.game)) {
       endpoint += "&game=eq." + encodeURIComponent(state.game);
+    } else {
+      endpoint += "&game=in.(Free%20Fire,PUBG%20Mobile,eFootball)";
     }
 
     const response = await fetch(endpoint, {
@@ -160,7 +247,7 @@ async function loadNews() {
     });
 
     if (!response.ok) {
-      throw new Error("Supabase request failed");
+      throw new Error("Supabase request failed: " + response.status);
     }
 
     const news = await response.json();
@@ -182,7 +269,6 @@ async function loadNews() {
         : item.summary_en || item.summary_bn;
 
       const source = safeURL(item.source_url);
-      const image = safeURL(item.image_url);
 
       const date = item.published_at
         ? new Date(item.published_at).toLocaleDateString(
@@ -195,16 +281,12 @@ async function loadNews() {
           )
         : "";
 
+      const imageMarkup = createNewsImage(item, title);
+
       return `
         <article class="news-card">
 
-          ${image ? `
-            <img
-              loading="lazy"
-              src="${escapeHTML(image)}"
-              alt=""
-            >
-          ` : ""}
+          ${imageMarkup}
 
           <div class="card-body">
 
@@ -231,6 +313,17 @@ async function loadNews() {
               ${date ? " · " + escapeHTML(date) : ""}
             </div>
 
+            ${source ? `
+              <a
+                class="news-read-link"
+                href="${escapeHTML(source)}"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                ${escapeHTML(t.readMore)}
+              </a>
+            ` : ""}
+
           </div>
         </article>
       `;
@@ -242,21 +335,31 @@ async function loadNews() {
   }
 }
 
-$("bnBtn").addEventListener("click", () => {
+// ============================================
+// EVENT LISTENERS
+// ============================================
+
+$("bnBtn")?.addEventListener("click", () => {
   state.lang = "bn";
   applyLanguage();
 });
 
-$("enBtn").addEventListener("click", () => {
+$("enBtn")?.addEventListener("click", () => {
   state.lang = "en";
   applyLanguage();
 });
 
-$("gameFilter").addEventListener("change", event => {
+$("gameFilter")?.addEventListener("change", event => {
   state.game = event.target.value;
   loadNews();
 });
 
-$("year").textContent = new Date().getFullYear();
+if ($("year")) {
+  $("year").textContent = new Date().getFullYear();
+}
+
+// ============================================
+// START WEBSITE
+// ============================================
 
 applyLanguage();
