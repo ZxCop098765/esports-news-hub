@@ -25,9 +25,4 @@
     "url": "https://estnn.com/feed/",
     "enabled": true
   }
-  {
-    "name": "LIQUIPEDIA",
-    "url": "https://liquipedia.net/",
-    "enabled": true
-  }
 ]
