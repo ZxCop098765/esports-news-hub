@@ -1,3 +1,4 @@
+
 const SUPABASE_URL = "https://khvrlgxbbvquextteggp.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_GG6Jvfvgd3X0TDdjEPwaIw_tEHpvkVy";
 
@@ -148,6 +149,38 @@ function safeURL(value) {
 }
 
 // ============================================
+// GOOGLE IMAGE FILTER
+// ============================================
+
+function isGoogleImage(value) {
+  try {
+    const url = new URL(value);
+    const host = url.hostname.toLowerCase();
+    const path = url.pathname.toLowerCase();
+
+    const googleHosts = [
+      "google.com",
+      "gstatic.com",
+      "googleusercontent.com",
+      "googleapis.com"
+    ];
+
+    const isGoogleDomain = googleHosts.some(domain =>
+      host === domain || host.endsWith("." + domain)
+    );
+
+    const isGoogleBranding =
+      /googlelogo|google-news-logo|google_news_logo|news-logo|favicon|branding/i
+        .test(path);
+
+    return isGoogleDomain || isGoogleBranding;
+
+  } catch {
+    return true;
+  }
+}
+
+// ============================================
 // GAME IMAGE FALLBACKS
 // ============================================
 
@@ -174,7 +207,12 @@ function createNewsImage(item, title) {
     className: "visual-esports"
   };
 
-  const image = safeURL(item.image_url);
+  const rawImage = safeURL(item.image_url);
+
+  // Ignore old Google logo URLs already stored in Supabase.
+  const image = rawImage && !isGoogleImage(rawImage)
+    ? rawImage
+    : "";
 
   const fallback = `
     <div class="news-image-fallback ${game.className}" hidden>
@@ -230,8 +268,11 @@ async function loadNews() {
       "&order=published_at.desc" +
       "&limit=30";
 
-    // Keep only our three supported games.
-    const allowedGames = ["Free Fire", "PUBG Mobile", "eFootball"];
+    const allowedGames = [
+      "Free Fire",
+      "PUBG Mobile",
+      "eFootball"
+    ];
 
     if (state.game && allowedGames.includes(state.game)) {
       endpoint += "&game=eq." + encodeURIComponent(state.game);
