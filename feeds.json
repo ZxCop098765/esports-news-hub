@@ -2,46 +2,67 @@
 {
   "feeds": [
     {
+      "name": "Google News - Free Fire Esports",
+      "url": "https://news.google.com/rss/search?q=Free+Fire+esports+OR+FFWS&hl=en-US&gl=US&ceid=US:en",
+      "type": "rss",
+      "game": "Free Fire",
+      "enabled": true
+    },
+    {
+      "name": "Google News - PUBG Mobile Esports",
+      "url": "https://news.google.com/rss/search?q=PUBG+Mobile+esports+OR+PMGC+OR+PMPL&hl=en-US&gl=US&ceid=US:en",
+      "type": "rss",
+      "game": "PUBG Mobile",
+      "enabled": true
+    },
+    {
+      "name": "Google News - eFootball Esports",
+      "url": "https://news.google.com/rss/search?q=eFootball+esports+OR+FIFAe+World+Cup&hl=en-US&gl=US&ceid=US:en",
+      "type": "rss",
+      "game": "eFootball",
+      "enabled": true
+    },
+    {
       "name": "Esports.net",
       "url": "https://esports.net/feed/",
       "type": "rss",
       "game": null,
-      "enabled": true
+      "enabled": false
     },
     {
       "name": "Esports Insider",
       "url": "https://esportsinsider.com/feed",
       "type": "rss",
       "game": null,
-      "enabled": true
+      "enabled": false
     },
     {
       "name": "TalkEsport",
       "url": "https://www.talkesport.com/feed/",
       "type": "rss",
       "game": null,
-      "enabled": true
+      "enabled": false
     },
     {
       "name": "Free Fire Esports Official YouTube",
       "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCBT9wRDMPzL-Fp9Fw4DCIVg",
       "type": "rss",
       "game": "Free Fire",
-      "enabled": true
+      "enabled": false
     },
     {
       "name": "PUBG MOBILE Esports YouTube",
       "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCmeeY9kzNswUpbYyJntb3Aw",
       "type": "rss",
       "game": "PUBG Mobile",
-      "enabled": true
+      "enabled": false
     },
     {
       "name": "eFootball Official YouTube",
       "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCQdSC4folRoUuPC3iiRkfFQ",
       "type": "rss",
       "game": "eFootball",
-      "enabled": true
+      "enabled": false
     },
     {
       "name": "Free Fire Esports Facebook",
