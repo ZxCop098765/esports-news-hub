@@ -1,8 +1,9 @@
+
 import fs from "node:fs/promises";
 
 // ============================================
 // ESPORTS NEWS HUB
-// NEWS COLLECTOR 4.0
+// NEWS COLLECTOR 5.0
 // ============================================
 
 const SUPABASE_URL = process.env.SUPABASE_URL?.replace(/\/+$/, "");
@@ -19,7 +20,7 @@ const ALLOWED_GAMES = [
 ];
 
 const MAX_PER_FEED = 12;
-const MAX_IMAGE_LOOKUPS_PER_FEED = 3;
+const MAX_IMAGE_LOOKUPS_PER_FEED = 5;
 const REQUEST_TIMEOUT = 20000;
 
 // ============================================
@@ -126,6 +127,52 @@ function validUrl(value) {
 }
 
 // ============================================
+// GOOGLE IMAGE FILTER
+// ============================================
+
+function isGoogleImage(value) {
+  try {
+    const url = new URL(value);
+    const host = url.hostname.toLowerCase();
+    const path = url.pathname.toLowerCase();
+
+    const googleHosts = [
+      "google.com",
+      "gstatic.com",
+      "googleusercontent.com",
+      "googleapis.com"
+    ];
+
+    const isGoogleDomain = googleHosts.some(domain =>
+      host === domain || host.endsWith("." + domain)
+    );
+
+    const isGoogleBranding =
+      /googlelogo|google-news-logo|google_news_logo|news-logo|favicon|branding/i
+        .test(path);
+
+    return isGoogleDomain || isGoogleBranding;
+
+  } catch {
+    return true;
+  }
+}
+
+function isGoogleHost(value) {
+  try {
+    const host = new URL(value).hostname.toLowerCase();
+
+    return (
+      host === "google.com" ||
+      host.endsWith(".google.com")
+    );
+
+  } catch {
+    return false;
+  }
+}
+
+// ============================================
 // RSS IMAGE EXTRACTION
 // ============================================
 
@@ -184,7 +231,13 @@ function extractImage(block) {
     ]);
   }
 
-  return validUrl(image);
+  const safeImage = validUrl(image);
+
+  if (!safeImage || isGoogleImage(safeImage)) {
+    return null;
+  }
+
+  return safeImage;
 }
 
 // ============================================
@@ -214,7 +267,7 @@ async function extractPageImage(articleUrl) {
   try {
     const response = await fetch(articleUrl, {
       headers: {
-        "user-agent": "Mozilla/5.0 (compatible; EsportsNewsHub/4.0)",
+        "user-agent": "Mozilla/5.0 (compatible; EsportsNewsHub/5.0)",
         "accept": "text/html,application/xhtml+xml"
       },
       redirect: "follow",
@@ -223,9 +276,18 @@ async function extractPageImage(articleUrl) {
 
     if (!response.ok) return null;
 
-    const contentType = response.headers.get("content-type") || "";
+    // Never extract images from a Google News wrapper page.
+    if (isGoogleHost(response.url)) {
+      console.log("Skipped Google News wrapper page.");
+      return null;
+    }
 
-    if (!contentType.includes("text/html")) return null;
+    const contentType =
+      response.headers.get("content-type") || "";
+
+    if (!contentType.includes("text/html")) {
+      return null;
+    }
 
     const html = (await response.text()).slice(0, 1500000);
 
@@ -246,7 +308,14 @@ async function extractPageImage(articleUrl) {
       return null;
     }
 
-    return validUrl(absoluteImage);
+    const safeImage = validUrl(absoluteImage);
+
+    if (!safeImage || isGoogleImage(safeImage)) {
+      console.log("Skipped Google branding image.");
+      return null;
+    }
+
+    return safeImage;
 
   } catch (error) {
     console.log(`Image lookup skipped: ${error.message}`);
@@ -370,7 +439,9 @@ async function saveStories(rows) {
 // ============================================
 
 async function updateExistingImages(rows) {
-  const imageRows = rows.filter(row => row.image_url);
+  const imageRows = rows.filter(row =>
+    row.image_url && !isGoogleImage(row.image_url)
+  );
 
   let updated = 0;
 
@@ -447,7 +518,7 @@ let imagesFound = 0;
 let imagesUpdated = 0;
 
 console.log("================================");
-console.log("ESPORTS NEWS HUB NEWS ENGINE 4.0");
+console.log("ESPORTS NEWS HUB NEWS ENGINE 5.0");
 console.log("================================");
 
 console.log("Supported games:");
@@ -473,7 +544,7 @@ for (const feed of enabledFeeds) {
 
     const response = await fetch(feed.url, {
       headers: {
-        "user-agent": "EsportsNewsHubBot/4.0",
+        "user-agent": "EsportsNewsHubBot/5.0",
         "accept": "application/rss+xml, application/xml, text/xml"
       },
       signal: AbortSignal.timeout(REQUEST_TIMEOUT)
@@ -490,7 +561,8 @@ for (const feed of enabledFeeds) {
       throw new Error("No RSS/Atom entries found.");
     }
 
-    // Try publisher image metadata for a few stories.
+    // Find genuine publisher thumbnails for stories
+    // that do not already have a usable RSS image.
     const missingImages = stories
       .filter(story => !story.image_url)
       .slice(0, MAX_IMAGE_LOOKUPS_PER_FEED);
@@ -535,14 +607,16 @@ for (const feed of enabledFeeds) {
       });
     }
 
-    // Insert new stories. Existing URLs are ignored.
     await saveStories(rows);
 
-    // Update images for existing stories too.
     const updated = await updateExistingImages(rows);
 
     attempted += rows.length;
-    imagesFound += rows.filter(story => story.image_url).length;
+
+    imagesFound += rows.filter(
+      story => story.image_url
+    ).length;
+
     imagesUpdated += updated;
 
     console.log(
