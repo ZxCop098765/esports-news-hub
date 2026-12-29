@@ -2,8 +2,9 @@
 import fs from "node:fs/promises";
 
 // ============================================
-// ESPORTS NEWS HUB | NEWS ENGINE 2.1
-// RSS SOURCES + ARTICLE IMAGES
+// ESPORTS NEWS HUB
+// NEWS ENGINE 2.2
+// MULTI-GAME SOURCE REGISTRY
 // ============================================
 
 const SUPABASE_URL = process.env.SUPABASE_URL?.replace(/\/+$/, "");
@@ -13,8 +14,12 @@ if (!SUPABASE_URL || !SUPABASE_SECRET_KEY) {
   throw new Error("Missing Supabase environment secrets.");
 }
 
+// Load source registry
 const feeds = JSON.parse(
-  await fs.readFile(new URL("../feeds.json", import.meta.url), "utf8")
+  await fs.readFile(
+    new URL("../feeds.json", import.meta.url),
+    "utf8"
+  )
 );
 
 const MAX_PER_FEED = 12;
@@ -27,7 +32,9 @@ const REQUEST_TIMEOUT = 20000;
 function decodeEntities(text = "") {
   return text
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#(\d+);/g, (_, n) =>
+      String.fromCodePoint(Number(n))
+    )
     .replace(/&#x([0-9a-f]+);/gi, (_, n) =>
       String.fromCodePoint(parseInt(n, 16))
     )
@@ -41,13 +48,17 @@ function decodeEntities(text = "") {
 function getValue(block, names) {
   for (const name of names) {
     const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
     const regex = new RegExp(
       `<${escaped}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${escaped}>`,
       "i"
     );
 
     const match = block.match(regex);
-    if (match) return decodeEntities(match[1]).trim();
+
+    if (match) {
+      return decodeEntities(match[1]).trim();
+    }
   }
 
   return "";
@@ -69,7 +80,10 @@ function getAttribute(block, tagNames, attribute) {
       );
 
       const attr = match[1].match(attrRegex);
-      if (attr) return decodeEntities(attr[1]).trim();
+
+      if (attr) {
+        return decodeEntities(attr[1]).trim();
+      }
     }
   }
 
@@ -85,7 +99,11 @@ function cleanText(text = "") {
     .trim();
 }
 
-function validImageUrl(value) {
+// ============================================
+// URL VALIDATION
+// ============================================
+
+function validUrl(value) {
   if (!value) return null;
 
   try {
@@ -102,29 +120,42 @@ function validImageUrl(value) {
 }
 
 // ============================================
-// ARTICLE IMAGE EXTRACTION
+// IMAGE EXTRACTION
 // ============================================
 
 function extractImage(block) {
-  // RSS media:content
-  let image = getAttribute(block, ["media:content"], "url");
+  let image = getAttribute(
+    block,
+    ["media:content"],
+    "url"
+  );
 
-  // RSS media:thumbnail
   if (!image) {
-    image = getAttribute(block, ["media:thumbnail"], "url");
+    image = getAttribute(
+      block,
+      ["media:thumbnail"],
+      "url"
+    );
   }
 
-  // RSS enclosure
   if (!image) {
-    const enclosure = getAttribute(block, ["enclosure"], "url");
-    const type = getAttribute(block, ["enclosure"], "type");
+    const enclosure = getAttribute(
+      block,
+      ["enclosure"],
+      "url"
+    );
+
+    const type = getAttribute(
+      block,
+      ["enclosure"],
+      "type"
+    );
 
     if (type.startsWith("image/")) {
       image = enclosure;
     }
   }
 
-  // Image embedded inside RSS description/content
   if (!image) {
     const content = [
       getValue(block, ["content:encoded"]),
@@ -133,16 +164,15 @@ function extractImage(block) {
       getValue(block, ["content"])
     ].join(" ");
 
-    const imgMatch = content.match(
+    const match = content.match(
       /<img\b[^>]*\bsrc=["']([^"']+)["']/i
     );
 
-    if (imgMatch) {
-      image = decodeEntities(imgMatch[1]);
+    if (match) {
+      image = decodeEntities(match[1]);
     }
   }
 
-  // Some feeds use a featured image element.
   if (!image) {
     image = getValue(block, [
       "featured_image",
@@ -150,7 +180,7 @@ function extractImage(block) {
     ]);
   }
 
-  return validImageUrl(image);
+  return validUrl(image);
 }
 
 // ============================================
@@ -164,48 +194,63 @@ function parseFeed(xml) {
     )
   ];
 
-  return entries.slice(0, MAX_PER_FEED).map(match => {
-    const block = match[2];
+  return entries
+    .slice(0, MAX_PER_FEED)
+    .map(match => {
+      const block = match[2];
 
-    let link = getValue(block, ["link"]);
+      let link = getValue(block, ["link"]);
 
-    if (!link) {
-      link = getAttribute(block, ["link"], "href");
-    }
+      if (!link) {
+        link = getAttribute(
+          block,
+          ["link"],
+          "href"
+        );
+      }
 
-    const rawDate = getValue(block, [
-      "pubDate",
-      "published",
-      "updated",
-      "dc:date"
-    ]);
+      const rawDate = getValue(block, [
+        "pubDate",
+        "published",
+        "updated",
+        "dc:date"
+      ]);
 
-    const date = rawDate ? new Date(rawDate) : new Date();
+      const date = rawDate
+        ? new Date(rawDate)
+        : new Date();
 
-    const content = [
-      getValue(block, ["content:encoded"]),
-      getValue(block, ["description"]),
-      getValue(block, ["summary"]),
-      getValue(block, ["content"])
-    ].join(" ");
+      const content = [
+        getValue(block, ["content:encoded"]),
+        getValue(block, ["description"]),
+        getValue(block, ["summary"]),
+        getValue(block, ["content"])
+      ].join(" ");
 
-    return {
-      title: cleanText(getValue(block, ["title"])),
-      link: link.trim(),
-      description: cleanText(content).slice(0, 420),
-      image_url: extractImage(block),
-      published_at: Number.isNaN(date.getTime())
-        ? new Date().toISOString()
-        : date.toISOString()
-    };
-  }).filter(story =>
-    story.title &&
-    /^https?:\/\//i.test(story.link)
-  );
+      return {
+        title: cleanText(
+          getValue(block, ["title"])
+        ),
+
+        link: validUrl(link),
+
+        description: cleanText(content).slice(0, 420),
+
+        image_url: extractImage(block),
+
+        published_at: Number.isNaN(date.getTime())
+          ? new Date().toISOString()
+          : date.toISOString()
+      };
+    })
+    .filter(story =>
+      story.title &&
+      story.link
+    );
 }
 
 // ============================================
-// GAME DETECTION
+// GAME CLASSIFICATION
 // ============================================
 
 function classify(title, description, sourceName = "") {
@@ -260,7 +305,9 @@ function classify(title, description, sourceName = "") {
   ];
 
   for (const rule of rules) {
-    if (rule.keywords.test(text)) return rule.game;
+    if (rule.keywords.test(text)) {
+      return rule.game;
+    }
   }
 
   if (source.includes("hltv")) {
@@ -275,7 +322,7 @@ function classify(title, description, sourceName = "") {
 }
 
 // ============================================
-// SUPABASE
+// SUPABASE DATABASE
 // ============================================
 
 async function saveStories(rows) {
@@ -285,18 +332,22 @@ async function saveStories(rows) {
     `${SUPABASE_URL}/rest/v1/news?on_conflict=source_url`,
     {
       method: "POST",
+
       headers: {
         apikey: SUPABASE_SECRET_KEY,
         "Content-Type": "application/json",
         Prefer: "resolution=ignore-duplicates,return=minimal"
       },
+
       body: JSON.stringify(rows),
+
       signal: AbortSignal.timeout(REQUEST_TIMEOUT)
     }
   );
 
   if (!response.ok) {
     const error = await response.text();
+
     throw new Error(
       `Supabase ${response.status}: ${error.slice(0, 250)}`
     );
@@ -304,7 +355,21 @@ async function saveStories(rows) {
 }
 
 // ============================================
-// COLLECTOR
+// SOURCE REGISTRY
+// ============================================
+
+const enabledFeeds = feeds.filter(
+  feed =>
+    feed.enabled &&
+    (feed.type || "rss") === "rss"
+);
+
+const websiteSources = feeds.filter(
+  feed => feed.type === "website"
+);
+
+// ============================================
+// COLLECTION STATISTICS
 // ============================================
 
 let attempted = 0;
@@ -312,11 +377,28 @@ let filtered = 0;
 let failed = 0;
 let imagesFound = 0;
 
-const enabledFeeds = feeds.filter(feed => feed.enabled);
+console.log("================================");
+console.log("ESPORTS NEWS HUB NEWS ENGINE 2.2");
+console.log("================================");
+
+console.log(`Registered sources: ${feeds.length}`);
+console.log(`Enabled RSS sources: ${enabledFeeds.length}`);
+console.log(`Website adapters pending: ${websiteSources.length}`);
 
 console.log("================================");
-console.log("ESPORTS NEWS HUB NEWS ENGINE 2.1");
-console.log("================================");
+
+// Website entries are registered but not scraped yet.
+// Each needs a separately verified page adapter.
+
+for (const source of websiteSources) {
+  console.log(
+    `Website registered: ${source.name} | ${source.game}`
+  );
+}
+
+// ============================================
+// RSS COLLECTION
+// ============================================
 
 for (const feed of enabledFeeds) {
   try {
@@ -325,16 +407,20 @@ for (const feed of enabledFeeds) {
     const response = await fetch(feed.url, {
       headers: {
         "user-agent":
-          "EsportsNewsHubBot/2.1 (+https://esports-news-hub.netlify.app)"
+          "EsportsNewsHubBot/2.2 (+https://esports-news-hub.netlify.app)"
       },
+
       signal: AbortSignal.timeout(REQUEST_TIMEOUT)
     });
 
     if (!response.ok) {
-      throw new Error(`Feed HTTP ${response.status}`);
+      throw new Error(
+        `Feed HTTP ${response.status}`
+      );
     }
 
     const xml = await response.text();
+
     const stories = parseFeed(xml);
 
     if (!stories.length) {
@@ -344,7 +430,8 @@ for (const feed of enabledFeeds) {
     const rows = [];
 
     for (const story of stories) {
-      const game = classify(
+      // Explicit source game takes priority.
+      const game = feed.game || classify(
         story.title,
         story.description,
         feed.name
@@ -355,7 +442,9 @@ for (const feed of enabledFeeds) {
         continue;
       }
 
-      if (story.image_url) imagesFound++;
+      if (story.image_url) {
+        imagesFound++;
+      }
 
       rows.push({
         title_en: story.title.slice(0, 300),
@@ -373,9 +462,10 @@ for (const feed of enabledFeeds) {
         image_url: story.image_url,
 
         category: game,
-        game,
+        game: game,
 
         published_at: story.published_at,
+
         is_published: true
       });
     }
@@ -392,7 +482,10 @@ for (const feed of enabledFeeds) {
 
   } catch (error) {
     failed++;
-    console.error(`${feed.name} failed: ${error.message}`);
+
+    console.error(
+      `${feed.name} failed: ${error.message}`
+    );
   }
 }
 
@@ -405,12 +498,13 @@ console.log("COLLECTION COMPLETED");
 console.log(`Submitted: ${attempted}`);
 console.log(`Filtered: ${filtered}`);
 console.log(`Images detected: ${imagesFound}`);
-console.log(`Feed errors: ${failed}`);
+console.log(`RSS feed errors: ${failed}`);
+console.log(`Website adapters pending: ${websiteSources.length}`);
 console.log("================================");
 
 if (
   enabledFeeds.length > 0 &&
   failed === enabledFeeds.length
 ) {
-  throw new Error("All RSS feeds failed.");
+  throw new Error("All enabled RSS feeds failed.");
 }
