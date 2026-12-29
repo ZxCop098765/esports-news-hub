@@ -1,10 +1,8 @@
-
 import fs from "node:fs/promises";
 
 // ============================================
 // ESPORTS NEWS HUB
-// NEWS ENGINE 3.0
-// THREE-GAME NEWS COLLECTOR
+// NEWS COLLECTOR 4.0
 // ============================================
 
 const SUPABASE_URL = process.env.SUPABASE_URL?.replace(/\/+$/, "");
@@ -21,11 +19,11 @@ const ALLOWED_GAMES = [
 ];
 
 const MAX_PER_FEED = 12;
+const MAX_IMAGE_LOOKUPS_PER_FEED = 3;
 const REQUEST_TIMEOUT = 20000;
 
-
 // ============================================
-// LOAD SOURCE REGISTRY
+// LOAD FEEDS
 // ============================================
 
 const feedConfig = JSON.parse(
@@ -40,22 +38,17 @@ const feeds = Array.isArray(feedConfig)
   : feedConfig.feeds;
 
 if (!Array.isArray(feeds)) {
-  throw new Error(
-    "Invalid feeds.json: expected a feeds array."
-  );
+  throw new Error("Invalid feeds.json: expected a feeds array.");
 }
 
-
 // ============================================
-// XML HELPERS
+// HELPERS
 // ============================================
 
 function decodeEntities(text = "") {
-  return text
+  return String(text)
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/&#(\d+);/g, (_, n) =>
-      String.fromCodePoint(Number(n))
-    )
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
     .replace(/&#x([0-9a-f]+);/gi, (_, n) =>
       String.fromCodePoint(parseInt(n, 16))
     )
@@ -77,9 +70,7 @@ function getValue(block, names) {
 
     const match = block.match(regex);
 
-    if (match) {
-      return decodeEntities(match[1]).trim();
-    }
+    if (match) return decodeEntities(match[1]).trim();
   }
 
   return "";
@@ -102,9 +93,7 @@ function getAttribute(block, tagNames, attribute) {
 
       const attr = match[1].match(attrRegex);
 
-      if (attr) {
-        return decodeEntities(attr[1]).trim();
-      }
+      if (attr) return decodeEntities(attr[1]).trim();
     }
   }
 
@@ -119,10 +108,6 @@ function cleanText(text = "") {
     .replace(/\s+/g, " ")
     .trim();
 }
-
-// ============================================
-// URL VALIDATION
-// ============================================
 
 function validUrl(value) {
   if (!value) return null;
@@ -141,7 +126,7 @@ function validUrl(value) {
 }
 
 // ============================================
-// IMAGE EXTRACTION
+// RSS IMAGE EXTRACTION
 // ============================================
 
 function extractImage(block) {
@@ -189,9 +174,7 @@ function extractImage(block) {
       /<img\b[^>]*\bsrc=["']([^"']+)["']/i
     );
 
-    if (match) {
-      image = decodeEntities(match[1]);
-    }
+    if (match) image = decodeEntities(match[1]);
   }
 
   if (!image) {
@@ -202,6 +185,73 @@ function extractImage(block) {
   }
 
   return validUrl(image);
+}
+
+// ============================================
+// ARTICLE PAGE IMAGE EXTRACTION
+// ============================================
+
+function getMetaContent(html, wantedNames) {
+  const tags = html.match(/<meta\b[^>]*>/gi) || [];
+
+  for (const tag of tags) {
+    const name =
+      tag.match(/\b(?:property|name)\s*=\s*["']([^"']+)["']/i)?.[1]
+        ?.toLowerCase();
+
+    if (!name || !wantedNames.includes(name)) continue;
+
+    const content =
+      tag.match(/\bcontent\s*=\s*["']([^"']+)["']/i)?.[1];
+
+    if (content) return decodeEntities(content);
+  }
+
+  return null;
+}
+
+async function extractPageImage(articleUrl) {
+  try {
+    const response = await fetch(articleUrl, {
+      headers: {
+        "user-agent": "Mozilla/5.0 (compatible; EsportsNewsHub/4.0)",
+        "accept": "text/html,application/xhtml+xml"
+      },
+      redirect: "follow",
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT)
+    });
+
+    if (!response.ok) return null;
+
+    const contentType = response.headers.get("content-type") || "";
+
+    if (!contentType.includes("text/html")) return null;
+
+    const html = (await response.text()).slice(0, 1500000);
+
+    const image = getMetaContent(html, [
+      "og:image",
+      "og:image:url",
+      "twitter:image",
+      "twitter:image:src"
+    ]);
+
+    if (!image) return null;
+
+    let absoluteImage;
+
+    try {
+      absoluteImage = new URL(image, response.url).href;
+    } catch {
+      return null;
+    }
+
+    return validUrl(absoluteImage);
+
+  } catch (error) {
+    console.log(`Image lookup skipped: ${error.message}`);
+    return null;
+  }
 }
 
 // ============================================
@@ -223,11 +273,7 @@ function parseFeed(xml) {
       let link = getValue(block, ["link"]);
 
       if (!link) {
-        link = getAttribute(
-          block,
-          ["link"],
-          "href"
-        );
+        link = getAttribute(block, ["link"], "href");
       }
 
       const rawDate = getValue(block, [
@@ -237,9 +283,7 @@ function parseFeed(xml) {
         "dc:date"
       ]);
 
-      const date = rawDate
-        ? new Date(rawDate)
-        : new Date();
+      const date = rawDate ? new Date(rawDate) : new Date();
 
       const content = [
         getValue(block, ["content:encoded"]),
@@ -249,32 +293,23 @@ function parseFeed(xml) {
       ].join(" ");
 
       return {
-        title: cleanText(
-          getValue(block, ["title"])
-        ),
-
+        title: cleanText(getValue(block, ["title"])),
         link: validUrl(link),
-
         description: cleanText(content).slice(0, 420),
-
         image_url: extractImage(block),
-
         published_at: Number.isNaN(date.getTime())
           ? new Date().toISOString()
           : date.toISOString()
       };
     })
-    .filter(story =>
-      story.title &&
-      story.link
-    );
+    .filter(story => story.title && story.link);
 }
 
 // ============================================
-// THREE-GAME CLASSIFICATION
+// GAME CLASSIFICATION
 // ============================================
 
-function classify(title, description, sourceName = "") {
+function classify(title, description) {
   const text = `${title} ${description}`.toLowerCase();
 
   const rules = [
@@ -293,16 +328,14 @@ function classify(title, description, sourceName = "") {
   ];
 
   for (const rule of rules) {
-    if (rule.keywords.test(text)) {
-      return rule.game;
-    }
+    if (rule.keywords.test(text)) return rule.game;
   }
 
   return null;
 }
 
 // ============================================
-// SUPABASE DATABASE
+// SUPABASE INSERT
 // ============================================
 
 async function saveStories(rows) {
@@ -312,15 +345,13 @@ async function saveStories(rows) {
     `${SUPABASE_URL}/rest/v1/news?on_conflict=source_url`,
     {
       method: "POST",
-
       headers: {
         apikey: SUPABASE_SECRET_KEY,
+        Authorization: `Bearer ${SUPABASE_SECRET_KEY}`,
         "Content-Type": "application/json",
         Prefer: "resolution=ignore-duplicates,return=minimal"
       },
-
       body: JSON.stringify(rows),
-
       signal: AbortSignal.timeout(REQUEST_TIMEOUT)
     }
   );
@@ -329,9 +360,55 @@ async function saveStories(rows) {
     const error = await response.text();
 
     throw new Error(
-      `Supabase ${response.status}: ${error.slice(0, 250)}`
+      `Supabase insert ${response.status}: ${error.slice(0, 300)}`
     );
   }
+}
+
+// ============================================
+// UPDATE EXISTING STORY IMAGES
+// ============================================
+
+async function updateExistingImages(rows) {
+  const imageRows = rows.filter(row => row.image_url);
+
+  let updated = 0;
+
+  for (const row of imageRows) {
+    try {
+      const url = new URL(`${SUPABASE_URL}/rest/v1/news`);
+
+      url.searchParams.set(
+        "source_url",
+        `eq.${row.source_url}`
+      );
+
+      const response = await fetch(url, {
+        method: "PATCH",
+        headers: {
+          apikey: SUPABASE_SECRET_KEY,
+          Authorization: `Bearer ${SUPABASE_SECRET_KEY}`,
+          "Content-Type": "application/json",
+          Prefer: "return=minimal"
+        },
+        body: JSON.stringify({
+          image_url: row.image_url
+        }),
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT)
+      });
+
+      if (response.ok) {
+        updated++;
+      } else {
+        console.log(`Image update failed: HTTP ${response.status}`);
+      }
+
+    } catch (error) {
+      console.log(`Image update skipped: ${error.message}`);
+    }
+  }
+
+  return updated;
 }
 
 // ============================================
@@ -340,17 +417,18 @@ async function saveStories(rows) {
 
 const enabledFeeds = feeds.filter(feed => {
   if (!feed.enabled) return false;
-
   if ((feed.type || "rss") !== "rss") return false;
 
-  // Explicit game assignment must match our three games.
   if (feed.game) {
     return ALLOWED_GAMES.includes(feed.game);
   }
 
-  // Unassigned feeds may use article classification.
   return true;
 });
+
+const websiteSources = feeds.filter(
+  feed => feed.type === "website"
+);
 
 const disabledFeeds = feeds.filter(feed =>
   feed.enabled &&
@@ -358,21 +436,18 @@ const disabledFeeds = feeds.filter(feed =>
   !ALLOWED_GAMES.includes(feed.game)
 );
 
-const websiteSources = feeds.filter(
-  feed => feed.type === "website"
-);
-
 // ============================================
-// COLLECTION STATISTICS
+// STATISTICS
 // ============================================
 
 let attempted = 0;
 let filtered = 0;
 let failed = 0;
 let imagesFound = 0;
+let imagesUpdated = 0;
 
 console.log("================================");
-console.log("ESPORTS NEWS HUB NEWS ENGINE 3.0");
+console.log("ESPORTS NEWS HUB NEWS ENGINE 4.0");
 console.log("================================");
 
 console.log("Supported games:");
@@ -389,7 +464,7 @@ console.log(`Website adapters pending: ${websiteSources.length}`);
 console.log("================================");
 
 // ============================================
-// RSS COLLECTION
+// COLLECT NEWS
 // ============================================
 
 for (const feed of enabledFeeds) {
@@ -398,17 +473,14 @@ for (const feed of enabledFeeds) {
 
     const response = await fetch(feed.url, {
       headers: {
-        "user-agent":
-          "EsportsNewsHubBot/3.0 (+https://esports-news-hub.netlify.app)"
+        "user-agent": "EsportsNewsHubBot/4.0",
+        "accept": "application/rss+xml, application/xml, text/xml"
       },
-
       signal: AbortSignal.timeout(REQUEST_TIMEOUT)
     });
 
     if (!response.ok) {
-      throw new Error(
-        `Feed HTTP ${response.status}`
-      );
+      throw new Error(`Feed HTTP ${response.status}`);
     }
 
     const xml = await response.text();
@@ -418,23 +490,26 @@ for (const feed of enabledFeeds) {
       throw new Error("No RSS/Atom entries found.");
     }
 
+    // Try publisher image metadata for a few stories.
+    const missingImages = stories
+      .filter(story => !story.image_url)
+      .slice(0, MAX_IMAGE_LOOKUPS_PER_FEED);
+
+    for (const story of missingImages) {
+      story.image_url = await extractPageImage(story.link);
+    }
+
     const rows = [];
 
     for (const story of stories) {
       const game = feed.game || classify(
         story.title,
-        story.description,
-        feed.name
+        story.description
       );
 
-      // Reject anything outside our three games.
       if (!ALLOWED_GAMES.includes(game)) {
         filtered++;
         continue;
-      }
-
-      if (story.image_url) {
-        imagesFound++;
       }
 
       rows.push({
@@ -453,22 +528,28 @@ for (const feed of enabledFeeds) {
         image_url: story.image_url,
 
         category: game,
-        game: game,
+        game,
 
         published_at: story.published_at,
-
         is_published: true
       });
     }
 
+    // Insert new stories. Existing URLs are ignored.
     await saveStories(rows);
 
+    // Update images for existing stories too.
+    const updated = await updateExistingImages(rows);
+
     attempted += rows.length;
+    imagesFound += rows.filter(story => story.image_url).length;
+    imagesUpdated += updated;
 
     console.log(
       `${feed.name}: ${stories.length} read, ` +
       `${rows.length} accepted, ` +
-      `${rows.filter(story => story.image_url).length} with images.`
+      `${rows.filter(story => story.image_url).length} with images, ` +
+      `${updated} image records updated.`
     );
 
   } catch (error) {
@@ -489,13 +570,11 @@ console.log("COLLECTION COMPLETED");
 console.log(`Submitted: ${attempted}`);
 console.log(`Filtered: ${filtered}`);
 console.log(`Images detected: ${imagesFound}`);
+console.log(`Existing image records updated: ${imagesUpdated}`);
 console.log(`RSS feed errors: ${failed}`);
 console.log(`Website adapters pending: ${websiteSources.length}`);
 console.log("================================");
 
-if (
-  enabledFeeds.length > 0 &&
-  failed === enabledFeeds.length
-) {
+if (enabledFeeds.length > 0 && failed === enabledFeeds.length) {
   throw new Error("All enabled RSS feeds failed.");
 }
