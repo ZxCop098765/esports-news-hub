@@ -23,16 +23,28 @@ const ALLOWED_GAMES = [
 const MAX_PER_FEED = 12;
 const REQUEST_TIMEOUT = 20000;
 
+
 // ============================================
 // LOAD SOURCE REGISTRY
 // ============================================
 
-const feeds = JSON.parse(
+const feedConfig = JSON.parse(
   await fs.readFile(
     new URL("../feeds.json", import.meta.url),
     "utf8"
   )
 );
+
+const feeds = Array.isArray(feedConfig)
+  ? feedConfig
+  : feedConfig.feeds;
+
+if (!Array.isArray(feeds)) {
+  throw new Error(
+    "Invalid feeds.json: expected a feeds array."
+  );
+}
+
 
 // ============================================
 // XML HELPERS
