@@ -3,8 +3,8 @@ import fs from "node:fs/promises";
 
 // ============================================
 // ESPORTS NEWS HUB
-// NEWS ENGINE 2.2
-// MULTI-GAME SOURCE REGISTRY
+// NEWS ENGINE 3.0
+// THREE-GAME NEWS COLLECTOR
 // ============================================
 
 const SUPABASE_URL = process.env.SUPABASE_URL?.replace(/\/+$/, "");
@@ -14,16 +14,25 @@ if (!SUPABASE_URL || !SUPABASE_SECRET_KEY) {
   throw new Error("Missing Supabase environment secrets.");
 }
 
-// Load source registry
+const ALLOWED_GAMES = [
+  "Free Fire",
+  "PUBG Mobile",
+  "eFootball"
+];
+
+const MAX_PER_FEED = 12;
+const REQUEST_TIMEOUT = 20000;
+
+// ============================================
+// LOAD SOURCE REGISTRY
+// ============================================
+
 const feeds = JSON.parse(
   await fs.readFile(
     new URL("../feeds.json", import.meta.url),
     "utf8"
   )
 );
-
-const MAX_PER_FEED = 12;
-const REQUEST_TIMEOUT = 20000;
 
 // ============================================
 // XML HELPERS
@@ -250,12 +259,11 @@ function parseFeed(xml) {
 }
 
 // ============================================
-// GAME CLASSIFICATION
+// THREE-GAME CLASSIFICATION
 // ============================================
 
 function classify(title, description, sourceName = "") {
   const text = `${title} ${description}`.toLowerCase();
-  const source = sourceName.toLowerCase();
 
   const rules = [
     {
@@ -267,40 +275,8 @@ function classify(title, description, sourceName = "") {
       keywords: /\bpubg mobile\b|\bpmgc\b|\bpmpl\b|\bpmsc\b/
     },
     {
-      game: "Valorant",
-      keywords: /\bvalorant\b|\bvct\b/
-    },
-    {
-      game: "Mobile Legends",
-      keywords: /\bmobile legends\b|\bmlbb\b/
-    },
-    {
-      game: "Counter-Strike 2",
-      keywords: /\bcs2\b|\bcounter[- ]strike(?:\s*2)?\b|\bcs:go\b/
-    },
-    {
-      game: "League of Legends",
-      keywords: /\bleague of legends\b|\blol esports\b|\blck\b|\blec\b|\blcs\b|\blpl\b/
-    },
-    {
-      game: "Dota 2",
-      keywords: /\bdota\s?2\b|\bthe international\b|\bdpc\b/
-    },
-    {
-      game: "Overwatch 2",
-      keywords: /\boverwatch(?:\s?2)?\b|\bowcs\b/
-    },
-    {
-      game: "Rocket League",
-      keywords: /\brocket league\b|\brlcs\b/
-    },
-    {
-      game: "Apex Legends",
-      keywords: /\bapex legends\b|\balgs\b/
-    },
-    {
-      game: "Rainbow Six Siege",
-      keywords: /\brainbow six\b|\br6 esports\b|\bsix invitational\b/
+      game: "eFootball",
+      keywords: /\befootball\b|\be-football\b|\bpes esports\b|\bpes league\b/
     }
   ];
 
@@ -308,14 +284,6 @@ function classify(title, description, sourceName = "") {
     if (rule.keywords.test(text)) {
       return rule.game;
     }
-  }
-
-  if (source.includes("hltv")) {
-    return "Counter-Strike 2";
-  }
-
-  if (/\besports?\b|\bcompetitive gaming\b/.test(text)) {
-    return "Other";
   }
 
   return null;
@@ -358,10 +326,24 @@ async function saveStories(rows) {
 // SOURCE REGISTRY
 // ============================================
 
-const enabledFeeds = feeds.filter(
-  feed =>
-    feed.enabled &&
-    (feed.type || "rss") === "rss"
+const enabledFeeds = feeds.filter(feed => {
+  if (!feed.enabled) return false;
+
+  if ((feed.type || "rss") !== "rss") return false;
+
+  // Explicit game assignment must match our three games.
+  if (feed.game) {
+    return ALLOWED_GAMES.includes(feed.game);
+  }
+
+  // Unassigned feeds may use article classification.
+  return true;
+});
+
+const disabledFeeds = feeds.filter(feed =>
+  feed.enabled &&
+  feed.game &&
+  !ALLOWED_GAMES.includes(feed.game)
 );
 
 const websiteSources = feeds.filter(
@@ -378,23 +360,21 @@ let failed = 0;
 let imagesFound = 0;
 
 console.log("================================");
-console.log("ESPORTS NEWS HUB NEWS ENGINE 2.2");
+console.log("ESPORTS NEWS HUB NEWS ENGINE 3.0");
 console.log("================================");
+
+console.log("Supported games:");
+
+for (const game of ALLOWED_GAMES) {
+  console.log(`- ${game}`);
+}
 
 console.log(`Registered sources: ${feeds.length}`);
 console.log(`Enabled RSS sources: ${enabledFeeds.length}`);
+console.log(`Excluded game sources: ${disabledFeeds.length}`);
 console.log(`Website adapters pending: ${websiteSources.length}`);
 
 console.log("================================");
-
-// Website entries are registered but not scraped yet.
-// Each needs a separately verified page adapter.
-
-for (const source of websiteSources) {
-  console.log(
-    `Website registered: ${source.name} | ${source.game}`
-  );
-}
 
 // ============================================
 // RSS COLLECTION
@@ -407,7 +387,7 @@ for (const feed of enabledFeeds) {
     const response = await fetch(feed.url, {
       headers: {
         "user-agent":
-          "EsportsNewsHubBot/2.2 (+https://esports-news-hub.netlify.app)"
+          "EsportsNewsHubBot/3.0 (+https://esports-news-hub.netlify.app)"
       },
 
       signal: AbortSignal.timeout(REQUEST_TIMEOUT)
@@ -420,7 +400,6 @@ for (const feed of enabledFeeds) {
     }
 
     const xml = await response.text();
-
     const stories = parseFeed(xml);
 
     if (!stories.length) {
@@ -430,14 +409,14 @@ for (const feed of enabledFeeds) {
     const rows = [];
 
     for (const story of stories) {
-      // Explicit source game takes priority.
       const game = feed.game || classify(
         story.title,
         story.description,
         feed.name
       );
 
-      if (!game) {
+      // Reject anything outside our three games.
+      if (!ALLOWED_GAMES.includes(game)) {
         filtered++;
         continue;
       }
@@ -476,7 +455,7 @@ for (const feed of enabledFeeds) {
 
     console.log(
       `${feed.name}: ${stories.length} read, ` +
-      `${rows.length} submitted, ` +
+      `${rows.length} accepted, ` +
       `${rows.filter(story => story.image_url).length} with images.`
     );
 
