@@ -1,43 +1,68 @@
 
-[
-  {
-    "name": "Esports.net",
-    "type": "rss",
-    "game": null,
-    "url": "https://www.esports.net/feed/",
-    "enabled": true,
-    "status": "active-publisher"
-  },
-  {
-    "name": "Esports Insider",
-    "type": "rss",
-    "game": null,
-    "url": "https://esportsinsider.com/feed/",
-    "enabled": true,
-    "status": "active-publisher"
-  },
-  {
-    "name": "TalkEsport",
-    "type": "rss",
-    "game": null,
-    "url": "https://talkesport.com/feed/",
-    "enabled": true,
-    "status": "active-publisher"
-  },
-  {
-    "name": "Free Fire Official News",
-    "type": "website",
-    "game": "Free Fire",
-    "url": "https://ff.garena.com/en/news",
-    "enabled": false,
-    "status": "official-page-adapter-pending"
-  },
-  {
-    "name": "PUBG MOBILE Official",
-    "type": "website",
-    "game": "PUBG Mobile",
-    "url": "https://www.pubgmobile.com/",
-    "enabled": false,
-    "status": "official-news-endpoint-verification-pending"
-  }
-]
+{
+  "feeds": [
+    {
+      "name": "Esports.net",
+      "url": "https://esports.net/feed/",
+      "type": "rss",
+      "game": null,
+      "enabled": true
+    },
+    {
+      "name": "Esports Insider",
+      "url": "https://esportsinsider.com/feed",
+      "type": "rss",
+      "game": null,
+      "enabled": true
+    },
+    {
+      "name": "TalkEsport",
+      "url": "https://www.talkesport.com/feed/",
+      "type": "rss",
+      "game": null,
+      "enabled": true
+    },
+    {
+      "name": "Free Fire Esports Official YouTube",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCBT9wRDMPzL-Fp9Fw4DCIVg",
+      "type": "rss",
+      "game": "Free Fire",
+      "enabled": true
+    },
+    {
+      "name": "PUBG MOBILE Esports YouTube",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCmeeY9kzNswUpbYyJntb3Aw",
+      "type": "rss",
+      "game": "PUBG Mobile",
+      "enabled": true
+    },
+    {
+      "name": "eFootball Official YouTube",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCQdSC4folRoUuPC3iiRkfFQ",
+      "type": "rss",
+      "game": "eFootball",
+      "enabled": true
+    },
+    {
+      "name": "Free Fire Esports Facebook",
+      "url": "https://www.facebook.com/ffesportsbdofficial",
+      "type": "website",
+      "game": "Free Fire",
+      "enabled": false
+    },
+    {
+      "name": "PUBG MOBILE Esports Facebook",
+      "url": "https://www.facebook.com/PUBGMESPORTSOFFICIAL",
+      "type": "website",
+      "game": "PUBG Mobile",
+      "enabled": false
+    },
+    {
+      "name": "eFootball Official Facebook",
+      "url": "https://www.facebook.com/playeFootball",
+      "type": "website",
+      "game": "eFootball",
+      "enabled": false
+    }
+  ]
+}
