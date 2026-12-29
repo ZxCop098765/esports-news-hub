@@ -1,0 +1,125 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#09090d">
+  <title>PUBG Mobile News | Esports News Hub</title>
+  <meta name="description" content="PUBG Mobile esports news, competitive updates and tournament coverage.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">ENH</span>
+      <span>ESPORTS <b>NEWS HUB</b></span>
+    </a>
+
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="#pubg-latest">Latest News</a>
+      <a href="https://www.pubgmobile.com/" target="_blank" rel="noopener noreferrer">Official Website ↗</a>
+    </nav>
+
+    <a class="ff-home-link" href="index.html">← MAIN HUB</a>
+  </header>
+
+  <main>
+    <section class="ff-hero">
+      <div class="ff-hero-content">
+        <div class="eyebrow">GAME HUB / BATTLE ROYALE</div>
+        <div class="ff-title-mark">PUBG MOBILE</div>
+
+        <h1>THE BATTLE<br><em>NEVER ENDS.</em></h1>
+
+        <p>
+          Your destination for PUBG Mobile esports news,
+          competitive updates, tournament coverage and team stories.
+        </p>
+
+        <div class="ff-hero-actions">
+          <a class="ff-primary-link" href="#pubg-latest">
+            EXPLORE LATEST NEWS ↓
+          </a>
+
+          <a class="ff-secondary-link"
+             href="https://www.pubgmobile.com/"
+             target="_blank"
+             rel="noopener noreferrer">
+            OFFICIAL WEBSITE ↗
+          </a>
+        </div>
+      </div>
+
+      <div class="ff-hero-side">
+        <span class="ff-side-label">ESPORTS NEWS HUB</span>
+        <strong>P</strong>
+        <span>GAME COVERAGE</span>
+      </div>
+    </section>
+
+    <section class="ff-notice">
+      <span class="ff-notice-dot"></span>
+      <p>
+        Independent reporting and publisher updates.
+        Visit the
+        <a href="https://www.pubgmobile.com/"
+           target="_blank"
+           rel="noopener noreferrer">official PUBG Mobile website</a>
+        for publisher announcements.
+        Esports News Hub is not affiliated with PUBG Mobile.
+      </p>
+    </section>
+
+    <section id="pubg-latest" class="news-section ff-news-section">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">PUBG MOBILE / NEWS DESK</div>
+          <h2>Latest PUBG Mobile News</h2>
+        </div>
+
+        <button id="pubgRefresh" class="ff-refresh">
+          ↻ REFRESH
+        </button>
+      </div>
+
+      <div id="pubgStatus" class="status">
+        Loading PUBG Mobile stories…
+      </div>
+
+      <div id="pubgNewsGrid" class="news-grid"></div>
+    </section>
+
+    <section class="ff-official-section">
+      <div>
+        <div class="eyebrow">PRIMARY OFFICIAL SOURCE</div>
+        <h2>Stay in the<br>battle zone.</h2>
+
+        <p>
+          Visit the official PUBG Mobile website for
+          publisher announcements, game updates and official information.
+        </p>
+      </div>
+
+      <a href="https://www.pubgmobile.com/"
+         target="_blank"
+         rel="noopener noreferrer">
+        VISIT OFFICIAL WEBSITE ↗
+      </a>
+    </section>
+  </main>
+
+  <footer>
+    <span>© <span id="pubgYear"></span> Esports News Hub</span>
+    <span>YOUR WORLD. YOUR ESPORTS. ONE HUB.</span>
+  </footer>
+
+  <script>
+    window.ENV_SUPABASE_URL = "https://khvrlgxbbvquextteggp.supabase.co";
+    window.ENV_SUPABASE_ANON_KEY = "sb_publishable_GG6Jvfvgd3X0TDdjEPwaIw_tEHpvkVy";
+  </script>
+
+  <script src="pubg-mobile.js"></script>
+</body>
+</html>
