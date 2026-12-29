@@ -25,36 +25,12 @@
     "status": "active-publisher"
   },
   {
-    "name": "HLTV",
-    "type": "rss",
-    "game": "Counter-Strike 2",
-    "url": "https://www.hltv.org/rss/news",
-    "enabled": false,
-    "status": "disabled-http-403"
-  },
-  {
-    "name": "ESTNN",
-    "type": "rss",
-    "game": null,
-    "url": "https://estnn.com/feed/",
-    "enabled": false,
-    "status": "disabled-permission-review"
-  },
-  {
-    "name": "Counter-Strike 2 Official",
-    "type": "rss",
-    "game": "Counter-Strike 2",
-    "url": "https://store.steampowered.com/feeds/news/app/730/",
-    "enabled": true,
-    "status": "verified-official-rss"
-  },
-  {
     "name": "Free Fire Official News",
     "type": "website",
     "game": "Free Fire",
     "url": "https://ff.garena.com/en/news",
     "enabled": false,
-    "status": "official-page-needs-page-adapter"
+    "status": "official-page-adapter-pending"
   },
   {
     "name": "PUBG MOBILE Official",
@@ -62,38 +38,6 @@
     "game": "PUBG Mobile",
     "url": "https://www.pubgmobile.com/",
     "enabled": false,
-    "status": "official-site-needs-news-endpoint-verification"
-  },
-  {
-    "name": "VALORANT Official News",
-    "type": "website",
-    "game": "Valorant",
-    "url": "https://playvalorant.com/en-us/news/",
-    "enabled": false,
-    "status": "official-page-needs-page-adapter"
-  },
-  {
-    "name": "VALORANT Esports Official News",
-    "type": "website",
-    "game": "Valorant",
-    "url": "https://valorantesports.com/en-US/news",
-    "enabled": false,
-    "status": "official-esports-page-needs-page-adapter"
-  },
-  {
-    "name": "Mobile Legends Official News",
-    "type": "website",
-    "game": "Mobile Legends",
-    "url": "https://www.mobilelegends.com/en/news/",
-    "enabled": false,
-    "status": "official-page-needs-page-adapter"
-  },
-  {
-    "name": "PUBG MOBILE Official Community Directory",
-    "type": "website",
-    "game": "PUBG Mobile",
-    "url": "https://pubgmobile.helpshift.com/hc/en/3-pubg-mobile/faq/5-is-there-an-official-pubg-mobile-online-community/",
-    "enabled": false,
-    "status": "official-community-reference-not-a-news-feed"
+    "status": "official-news-endpoint-verification-pending"
   }
 ]
