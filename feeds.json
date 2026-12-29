@@ -1,3 +1,4 @@
+
 [
   {
     "name": "Esports.net",
@@ -17,6 +18,16 @@
   {
     "name": "HLTV",
     "url": "https://www.hltv.org/rss/news",
+    "enabled": true
+  },
+  {
+    "name": "ESTNN",
+    "url": "https://estnn.com/feed/",
+    "enabled": true
+  }
+  {
+    "name": "LIQUIPEDIA",
+    "url": "https://liquipedia.net/",
     "enabled": true
   }
 ]
